@@ -1,4 +1,4 @@
-"""HTTP API for the first-stage platform management foundation.""
+# HTTP API for the first-stage platform management foundation.
 
 from contextlib import asynccontextmanager
 from pathlib import Path
