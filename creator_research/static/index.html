@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Creator Research Hub</title>
+    <style>
+      :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      body { margin: 0; background: #f6f7fb; color: #202336; }
+      header { padding: 40px max(24px, calc((100% - 1080px) / 2)); background: #292753; color: white; }
+      header p { color: #d9d8ee; max-width: 680px; line-height: 1.6; }
+      main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 60px; }
+      .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+      .toolbar span { color: #666b80; font-size: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+      .card { background: white; border: 1px solid #e5e7f0; border-radius: 14px; padding: 20px; box-shadow: 0 3px 12px #24254a0a; }
+      .card h3 { margin: 0 0 12px; }
+      .status { display: inline-block; border-radius: 999px; padding: 4px 9px; background: #fff1d7; color: #8a5a00; font-size: 12px; }
+      .connection { margin-left: 6px; background: #e7f5ed; color: #1d7446; }
+      .capabilities { margin: 18px 0 0; padding-left: 18px; color: #666b80; line-height: 1.8; font-size: 14px; }
+      .error { color: #a62929; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Creator Research Hub</h1>
+      <p>多平台自媒体市场调研管理平台。当前为第一阶段基础架构，平台接入状态集中展示，采集适配器将在后续阶段逐个平台接入。</p>
+    </header>
+    <main>
+      <div class="toolbar"><h2>平台目录</h2><span id="summary">加载中…</span></div>
+      <section id="platforms" class="grid" aria-live="polite"></section>
+    </main>
+    <script>
+      const labels = { keyword_search: "关键词检索", creator_tracking: "竞品博主追踪" };
+      async function loadPlatforms() {
+        const target = document.getElementById("platforms");
+        try {
+          const response = await fetch("/api/platforms");
+          if (!response.ok) throw new Error("平台目录读取失败");
+          const platforms = await response.json();
+          document.getElementById("summary").textContent = platforms.length + " 个平台已登记";
+          target.innerHTML = platforms.map(function (platform) {
+            const capabilityItems = platform.capabilities.map(function (item) {
+              return "<li>" + (labels[item] || item) + "</li>";
+            }).join("");
+            return "<article class=\"card\"><h3>" + platform.name + "</h3>" +
+              "<span class=\"status\">" + (platform.status === "planned" ? "适配规划中" : platform.status) + "</span>" +
+              "<span class=\"status connection\">连接：" + platform.connection_status + "</span>" +
+              "<ul class=\"capabilities\">" + capabilityItems + "</ul></article>";
+          }).join("");
+        } catch (error) {
+          target.innerHTML = "<p class=\"error\">" + error.message + "</p>";
+        }
+      }
+      loadPlatforms();
+    </script>
+  </body>
+</html>
