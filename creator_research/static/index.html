@@ -173,7 +173,7 @@
           <a class="nav-item" href="#platforms"><span class="nav-icon" aria-hidden="true">▦</span>平台接入</a>
           <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">⚙</span>设置<span class="nav-soon">规划中</span></button>
         </nav>
-        <div class="sidebar-bottom">本地优先 · 单人研究<br />阶段二 · 本地导入</div>
+        <div class="sidebar-bottom">本地优先 · 单人研究<br />阶段二 · 小红书接入</div>
       </aside>
 
       <div class="main-shell">
@@ -199,7 +199,7 @@
             <article class="metric"><div class="metric-label">已登记平台</div><div class="metric-value" id="metric-platforms">—</div><div class="metric-note">小红书、抖音及更多平台</div></article>
             <article class="metric"><div class="metric-label">已连接平台</div><div class="metric-value" id="metric-connected">—</div><div class="metric-note">连接状态来自本地配置</div></article>
             <article class="metric"><div class="metric-label">调研项目</div><div class="metric-value" id="metric-projects">—</div><div class="metric-note">你的市场研究主题</div></article>
-            <article class="metric"><div class="metric-label">内容采集器</div><div class="metric-value">规划中</div><div class="metric-note">将在后续阶段逐个平台接入</div></article>
+            <article class="metric"><div class="metric-label">内容采集器</div><div class="metric-value">小红书</div><div class="metric-note">关键词搜索与笔记归档</div></article>
           </section>
 
           <section id="discover" class="panel" style="margin-bottom:16px">
@@ -209,8 +209,8 @@
                 <select id="scope" class="button" aria-label="调研项目"></select>
                 <input id="workbook" type="file" hidden accept=".xlsx">
                 <button class="button" id="upload" type="button">＋ 导入笔记 Excel</button>
-                <button class="button" id="online" type="button">在线搜索并入库</button>
-                <small class="page-description">Spider_XHS · Excel 导入或本地配置后在线搜索</small>
+                <button class="button" id="online" type="button" disabled>在线搜索并入库</button>
+                <small class="page-description" id="xhs-status" role="status">正在检查 Spider_XHS 配置…</small>
               </div>
               <form class="filters" id="filters">
                 <input id="query" class="button" style="flex:1 1 200px;cursor:text" placeholder="搜索标题、正文、作者或标签">
@@ -232,9 +232,9 @@
               <section class="panel" aria-labelledby="research-title">
                 <div class="panel-head"><h2 class="panel-title" id="research-title">研究工作台</h2><span class="panel-subtitle">后续阶段</span></div>
                 <div class="panel-body">
-                  <div class="callout"><span class="callout-icon" aria-hidden="true">✳</span><span>进入内容发现可检索已导入的小红书笔记，也可在本地配置 Spider_XHS 后在线搜索。媒体文件不会自动下载。</span></div>
+                  <div class="callout"><span class="callout-icon" aria-hidden="true">✳</span><span>小红书关键词搜索与本地笔记归档已接入。媒体文件不会自动下载。竞品博主追踪和自动复盘仍在后续阶段。</span></div>
                   <div class="planned-modules" style="margin-top:10px">
-                    <div class="planned-row"><span class="planned-name">关键词检索与内容发现</span><span class="planned-state">阶段二</span></div>
+                    <div class="planned-row"><span class="planned-name">小红书关键词检索</span><span class="planned-state">已接入</span></div>
                     <div class="planned-row"><span class="planned-name">爆款筛选与灵感收藏</span><span class="planned-state">阶段三</span></div>
                     <div class="planned-row"><span class="planned-name">竞品动态与数据快照</span><span class="planned-state">阶段四</span></div>
                   </div>
@@ -314,7 +314,7 @@
             const capabilities = (platform.capabilities || []).map((item) => capabilityLabels[item] || item).join(" · ");
             const connectionStatus = platform.connection_status || "not_configured";
             const badgeClass = connectionStatus === "ready" ? "connected" : "";
-            const adapterStatus = platform.key === "xiaohongshu" ? "Excel / 在线搜索" : platform.status === "planned" ? "适配器规划中" : "已登记";
+            const adapterStatus = platform.key === "xiaohongshu" ? "关键词检索已接入" : platform.status === "planned" ? "适配器规划中" : "已登记";
             return `<article class="platform-row">
               <div><div class="platform-name">${escapeHtml(name)}</div><div class="platform-capabilities">${escapeHtml(capabilities || "平台接入")}</div></div>
               <span class="badge ${badgeClass}">${escapeHtml(stateLabels[connectionStatus] || connectionStatus)}</span>
@@ -345,6 +345,18 @@
           document.getElementById("metric-projects").textContent = "—";
           document.getElementById("project-summary").textContent = "读取失败";
           projectList.innerHTML = `<p class="error">项目列表暂时无法读取。${escapeHtml(error.message)}</p>`;
+        }
+      }
+      async function loadXhsStatus() {
+        const status = document.getElementById("xhs-status");
+        try {
+          const result = await fetchJson("/api/xhs/status");
+          el("online").disabled = !result.online_search;
+          status.textContent = result.online_search
+            ? "在线搜索已配置 · Cookie 仅从本机进程环境读取"
+            : "Excel 导入可直接使用。在线搜索需配置 Spider_XHS 与本机 Cookie 环境变量。";
+        } catch (_) {
+          status.textContent = "配置状态暂时无法读取，仍可导入笔记 Excel。";
         }
       }
 
@@ -442,7 +454,7 @@
           searchNotes();
         } catch(e) {showToast(e.message);}
       };
-      Promise.all([loadPlatforms(), loadProjects()]);
+      Promise.all([loadPlatforms(), loadProjects(), loadXhsStatus()]);
     </script>
   </body>
 </html>
