@@ -3,56 +3,356 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f6f3" />
     <title>Creator Research Hub</title>
     <style>
-      :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-      body { margin: 0; background: #f6f7fb; color: #202336; }
-      header { padding: 40px max(24px, calc((100% - 1080px) / 2)); background: #292753; color: white; }
-      header p { color: #d9d8ee; max-width: 680px; line-height: 1.6; }
-      main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 60px; }
-      .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
-      .toolbar span { color: #666b80; font-size: 14px; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-      .card { background: white; border: 1px solid #e5e7f0; border-radius: 14px; padding: 20px; box-shadow: 0 3px 12px #24254a0a; }
-      .card h3 { margin: 0 0 12px; }
-      .status { display: inline-block; border-radius: 999px; padding: 4px 9px; background: #fff1d7; color: #8a5a00; font-size: 12px; }
-      .connection { margin-left: 6px; background: #e7f5ed; color: #1d7446; }
-      .capabilities { margin: 18px 0 0; padding-left: 18px; color: #666b80; line-height: 1.8; font-size: 14px; }
-      .error { color: #a62929; }
+      :root {
+        color-scheme: light;
+        --ink: #37352f;
+        --paper: #f7f6f3;
+        --page: #fff;
+        --hover: #efedea;
+        --hairline: #e9e7e4;
+        --muted: #898780;
+        --blue: #2eaadc;
+        --green: #0f7b6c;
+        --amber: #a96e19;
+        --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+        font-family: var(--font);
+        color: var(--ink);
+        background: var(--paper);
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font-size: 14px; }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      a { color: inherit; text-decoration: none; }
+      button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      .app { min-height: 100vh; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; z-index: 4; display: flex; width: 236px; flex-direction: column;
+        border-right: 1px solid var(--hairline); background: var(--paper); padding: 14px 10px 12px;
+      }
+      .workspace { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 8px 12px; }
+      .workspace-mark { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #d9d6d0; border-radius: 4px; background: white; font-size: 14px; font-weight: 600; }
+      .workspace-name { font-size: 13px; font-weight: 600; }
+      .workspace-caption { margin-top: 2px; color: var(--muted); font-size: 11px; }
+      .side-label { padding: 16px 9px 6px; color: var(--muted); font-size: 11px; font-weight: 500; }
+      .nav-list { display: grid; gap: 2px; }
+      .nav-item { display: flex; min-height: 32px; align-items: center; gap: 9px; border: 0; border-radius: 4px; background: transparent; padding: 5px 9px; text-align: left; font-size: 13px; }
+      .nav-item.current { background: #eae8e3; font-weight: 500; }
+      .nav-item:not(:disabled):hover { background: var(--hover); }
+      .nav-item:disabled { cursor: default; color: #77756f; }
+      .nav-icon { display: grid; width: 17px; height: 17px; place-items: center; color: #77756f; font-size: 15px; line-height: 1; }
+      .nav-soon { margin-left: auto; color: #a09d96; font-size: 10px; }
+      .sidebar-bottom { margin-top: auto; border-top: 1px solid var(--hairline); padding: 11px 9px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .main-shell { min-height: 100vh; margin-left: 236px; }
+      .topbar { position: sticky; top: 0; z-index: 3; display: flex; min-height: 52px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--hairline); background: rgb(247 246 243 / 96%); padding: 0 30px; backdrop-filter: blur(8px); }
+      .breadcrumbs { display: flex; align-items: center; gap: 8px; color: #77756f; font-size: 12px; }
+      .breadcrumbs strong { color: var(--ink); font-weight: 500; }
+      .top-actions { display: flex; align-items: center; gap: 8px; }
+      .search-box { display: flex; width: min(240px, 28vw); min-height: 31px; align-items: center; gap: 7px; border: 1px solid var(--hairline); border-radius: 4px; background: white; padding: 0 9px; color: var(--muted); }
+      .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 12px; }
+      .search-box input::placeholder { color: #a09d96; }
+      .avatar { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #d8d5ce; border-radius: 50%; background: white; color: #68665f; font-size: 11px; }
+      main { max-width: 1240px; margin: 0 auto; padding: 28px 30px 56px; }
+      .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+      .eyebrow { margin-bottom: 7px; color: var(--muted); font-size: 11px; }
+      h1 { margin: 0; font-size: 25px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.3; }
+      .page-description { margin: 6px 0 0; color: #77756f; font-size: 13px; line-height: 1.6; }
+      .button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--hairline); border-radius: 4px; background: white; padding: 0 11px; cursor: pointer; font-size: 12px; font-weight: 500; transition: background-color 150ms, border-color 150ms; }
+      .button:hover { background: var(--hover); }
+      .button:active { background: #e3e1db; }
+      .button.primary { border-color: var(--ink); background: var(--ink); color: white; }
+      .button.primary:hover { border-color: #4b4942; background: #4b4942; }
+      .button:disabled { cursor: not-allowed; opacity: .55; }
+      .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .metric, .panel { min-width: 0; border: 1px solid var(--hairline); border-radius: 4px; background: var(--page); }
+      .metric { min-height: 99px; padding: 15px 16px; }
+      .metric-label { color: #77756f; font-size: 12px; }
+      .metric-value { margin-top: 8px; font-size: 23px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+      .metric-note { margin-top: 6px; color: var(--muted); font-size: 11px; }
+      .content-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
+      .panel + .panel { margin-top: 14px; }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--hairline); padding: 0 15px; }
+      .panel-title { margin: 0; font-size: 13px; font-weight: 600; }
+      .panel-subtitle { color: var(--muted); font-size: 11px; }
+      .panel-body { padding: 14px 15px; }
+      .platform-list { display: grid; }
+      .platform-row { position: relative; display: grid; grid-template-columns: minmax(105px, 1fr) auto auto; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #f0efec; padding: 7px 4px 7px 12px; }
+      .platform-row:last-child { border-bottom: 0; }
+      .platform-row::before { position: absolute; left: 0; color: #a09d96; content: "⋮⋮"; opacity: 0; font-size: 11px; letter-spacing: -3px; }
+      .platform-row:hover { background: #faf9f7; }
+      .platform-row:hover::before, .platform-row:focus-within::before { opacity: 1; }
+      .platform-name { font-size: 13px; font-weight: 500; }
+      .platform-capabilities { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .badge { display: inline-flex; min-height: 22px; align-items: center; border: 1px solid var(--hairline); border-radius: 999px; padding: 0 8px; color: #6e6b64; font-size: 10px; white-space: nowrap; }
+      .badge.connected { border-color: #d5e6e1; background: #f2f8f6; color: var(--green); }
+      .badge.planned { background: #faf9f7; }
+      .open-api { color: var(--blue); font-size: 11px; white-space: nowrap; }
+      .open-api:hover { text-decoration: underline; }
+      .project-list { display: grid; gap: 2px; }
+      .project-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 4px; padding: 9px 8px; }
+      .project-row:hover { background: var(--hover); }
+      .project-name { font-size: 12px; font-weight: 500; }
+      .project-desc { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .empty { padding: 20px 10px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+      .empty strong { display: block; margin-bottom: 4px; color: #68665f; font-weight: 500; }
+      .callout { display: flex; gap: 10px; border-radius: 4px; background: #f2f7f8; padding: 12px; color: #4c646d; font-size: 12px; line-height: 1.6; }
+      .callout-icon { color: #46889d; }
+      .planned-modules { display: grid; gap: 2px; }
+      .planned-row { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; border-radius: 4px; padding: 5px 7px; }
+      .planned-row:hover { background: var(--hover); }
+      .planned-name { font-size: 12px; }
+      .planned-state { color: var(--muted); font-size: 10px; }
+      .error { margin: 0; color: #b64040; font-size: 12px; }
+      dialog { width: min(430px, calc(100% - 32px)); border: 1px solid var(--hairline); border-radius: 4px; padding: 0; color: var(--ink); }
+      dialog::backdrop { background: rgb(55 53 47 / 22%); }
+      .dialog-head { border-bottom: 1px solid var(--hairline); padding: 16px 18px; font-size: 15px; font-weight: 600; }
+      .dialog-form { display: grid; gap: 13px; padding: 17px 18px 18px; }
+      .field { display: grid; gap: 6px; color: #68665f; font-size: 12px; }
+      .field input, .field textarea { width: 100%; border: 1px solid var(--hairline); border-radius: 4px; background: white; padding: 9px 10px; color: var(--ink); }
+      .field textarea { min-height: 76px; resize: vertical; }
+      .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 3px; }
+      .toast { position: fixed; right: 20px; bottom: 20px; z-index: 8; max-width: min(360px, calc(100vw - 40px)); border: 1px solid var(--hairline); border-radius: 4px; background: white; padding: 11px 14px; font-size: 12px; }
+      .toast[hidden] { display: none; }
+      @media (max-width: 1050px) { .sidebar { width: 205px; } .main-shell { margin-left: 205px; } main { padding-right: 22px; padding-left: 22px; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .content-grid { grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); } }
+      @media (max-width: 760px) {
+        .sidebar { position: static; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--hairline); padding: 9px 12px 7px; }
+        .workspace { min-height: 32px; padding: 0 3px 7px; }
+        .sidebar .side-label, .sidebar-bottom { display: none; }
+        .sidebar .nav-list { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+        .sidebar .nav-item { flex: 0 0 auto; min-height: 31px; white-space: nowrap; }
+        .sidebar .nav-soon { display: none; }
+        .main-shell { margin-left: 0; }
+        .topbar { min-height: 46px; padding: 0 15px; }
+        .search-box { width: min(190px, 45vw); }
+        main { padding: 22px 15px 38px; }
+        .page-heading { align-items: flex-start; }
+        .content-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 460px) {
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .metric { min-height: 88px; padding: 12px; }
+        .metric-value { font-size: 20px; }
+        .search-box { width: 38px; justify-content: center; padding: 0; }
+        .search-box input { display: none; }
+        .platform-row { grid-template-columns: minmax(90px, 1fr) auto; gap: 7px; }
+        .platform-row .open-api { grid-column: 2; }
+        .page-description { max-width: 240px; }
+        .page-heading .button { padding: 0 8px; font-size: 11px; white-space: nowrap; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
     </style>
   </head>
   <body>
-    <header>
-      <h1>Creator Research Hub</h1>
-      <p>多平台自媒体市场调研管理平台。当前为第一阶段基础架构，平台接入状态集中展示，采集适配器将在后续阶段逐个平台接入。</p>
-    </header>
-    <main>
-      <div class="toolbar"><h2>平台目录</h2><span id="summary">加载中…</span></div>
-      <section id="platforms" class="grid" aria-live="polite"></section>
-    </main>
+    <div class="app">
+      <aside class="sidebar" aria-label="主导航">
+        <div class="workspace">
+          <div class="workspace-mark" aria-hidden="true">R</div>
+          <div><div class="workspace-name">Creator Research Hub</div><div class="workspace-caption">个人调研工作区</div></div>
+        </div>
+        <div class="side-label">工作区</div>
+        <nav class="nav-list" aria-label="工作区导航">
+          <a class="nav-item current" href="#overview" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>总览</a>
+          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">⌕</span>内容发现<span class="nav-soon">规划中</span></button>
+          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">▤</span>爆款研究<span class="nav-soon">规划中</span></button>
+          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">♧</span>竞品追踪<span class="nav-soon">规划中</span></button>
+          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">☆</span>灵感素材<span class="nav-soon">规划中</span></button>
+          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">◷</span>任务中心<span class="nav-soon">规划中</span></button>
+        </nav>
+        <div class="side-label">管理</div>
+        <nav class="nav-list" aria-label="管理导航">
+          <a class="nav-item" href="#platforms"><span class="nav-icon" aria-hidden="true">▦</span>平台接入</a>
+          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">⚙</span>设置<span class="nav-soon">规划中</span></button>
+        </nav>
+        <div class="sidebar-bottom">本地优先 · 单人研究<br />阶段一基础架构</div>
+      </aside>
+
+      <div class="main-shell">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>工作区</span><span aria-hidden="true">/</span><strong>总览</strong></div>
+          <div class="top-actions">
+            <label class="search-box" aria-label="搜索规划中"><span aria-hidden="true">⌕</span><input type="search" placeholder="全局搜索（规划中）" disabled /></label>
+            <div class="avatar" aria-label="个人工作区">我</div>
+          </div>
+        </header>
+
+        <main id="overview">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">个人工作区 / 2026</div>
+              <h1>调研总览</h1>
+              <p class="page-description">集中管理平台接入与市场研究项目，逐步沉淀跨平台内容洞察。</p>
+            </div>
+            <button class="button primary" id="new-project" type="button"><span aria-hidden="true">＋</span>新建调研项目</button>
+          </div>
+
+          <section class="metrics" aria-label="工作区概况">
+            <article class="metric"><div class="metric-label">已登记平台</div><div class="metric-value" id="metric-platforms">—</div><div class="metric-note">小红书、抖音及更多平台</div></article>
+            <article class="metric"><div class="metric-label">已连接平台</div><div class="metric-value" id="metric-connected">—</div><div class="metric-note">连接状态来自本地配置</div></article>
+            <article class="metric"><div class="metric-label">调研项目</div><div class="metric-value" id="metric-projects">—</div><div class="metric-note">你的市场研究主题</div></article>
+            <article class="metric"><div class="metric-label">内容采集器</div><div class="metric-value">规划中</div><div class="metric-note">将在后续阶段逐个平台接入</div></article>
+          </section>
+
+          <div class="content-grid">
+            <div>
+              <section class="panel" id="platforms" aria-labelledby="platform-title">
+                <div class="panel-head"><h2 class="panel-title" id="platform-title">平台接入</h2><span class="panel-subtitle" id="platform-summary">正在读取平台目录…</span></div>
+                <div class="panel-body"><div class="platform-list" id="platform-list" aria-live="polite"></div></div>
+              </section>
+
+              <section class="panel" aria-labelledby="research-title">
+                <div class="panel-head"><h2 class="panel-title" id="research-title">研究工作台</h2><span class="panel-subtitle">后续阶段</span></div>
+                <div class="panel-body">
+                  <div class="callout"><span class="callout-icon" aria-hidden="true">✳</span><span>这里将汇集关键词检索、爆款筛选与竞品内容。当前尚未接入平台采集，暂不展示模拟数据。</span></div>
+                  <div class="planned-modules" style="margin-top:10px">
+                    <div class="planned-row"><span class="planned-name">关键词检索与内容发现</span><span class="planned-state">阶段二</span></div>
+                    <div class="planned-row"><span class="planned-name">爆款筛选与灵感收藏</span><span class="planned-state">阶段三</span></div>
+                    <div class="planned-row"><span class="planned-name">竞品动态与数据快照</span><span class="planned-state">阶段四</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div>
+              <section class="panel" aria-labelledby="projects-title">
+                <div class="panel-head"><h2 class="panel-title" id="projects-title">调研项目</h2><span class="panel-subtitle" id="project-summary">读取中…</span></div>
+                <div class="panel-body"><div class="project-list" id="project-list" aria-live="polite"></div></div>
+              </section>
+              <section class="panel" aria-labelledby="later-title">
+                <div class="panel-head"><h2 class="panel-title" id="later-title">后续规划</h2><span class="panel-subtitle">逐步开放</span></div>
+                <div class="panel-body">
+                  <div class="planned-modules">
+                    <div class="planned-row"><span class="planned-name">抖音及更多平台</span><span class="planned-state">阶段五</span></div>
+                    <div class="planned-row"><span class="planned-name">数据分析与 AI 复盘</span><span class="planned-state">阶段六</span></div>
+                    <div class="planned-row"><span class="planned-name">素材云存储</span><span class="planned-state">待评估</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="project-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head" id="dialog-title">新建调研项目</div>
+      <form class="dialog-form" id="project-form">
+        <label class="field">项目名称<input name="name" maxlength="120" required placeholder="例如：AI 颜值账号起号调研" /></label>
+        <label class="field">项目说明（可选）<textarea name="description" maxlength="500" placeholder="记录这个项目想验证的市场问题"></textarea></label>
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="button" id="cancel-project" type="button">取消</button><button class="button primary" id="save-project" type="submit">创建项目</button></div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
     <script>
-      const labels = { keyword_search: "关键词检索", creator_tracking: "竞品博主追踪" };
+      const capabilityLabels = { keyword_search: "关键词检索", creator_tracking: "竞品博主追踪" };
+      const platformNames = { xiaohongshu: "小红书", douyin: "抖音", bilibili: "哔哩哔哩", wechat_channels: "视频号" };
+      const stateLabels = { not_configured: "未配置", ready: "已连接", disabled: "已停用", error: "连接异常" };
+      const platformList = document.getElementById("platform-list");
+      const projectList = document.getElementById("project-list");
+      const dialog = document.getElementById("project-dialog");
+      let toastTimer;
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      }
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+      }
+      async function fetchJson(url, options) {
+        const response = await fetch(url, options);
+        if (!response.ok) {
+          let reason = `请求失败（${response.status}）`;
+          try { reason = (await response.json()).detail || reason; } catch (_) {}
+          throw new Error(reason);
+        }
+        return response.json();
+      }
       async function loadPlatforms() {
-        const target = document.getElementById("platforms");
         try {
-          const response = await fetch("/api/platforms");
-          if (!response.ok) throw new Error("平台目录读取失败");
-          const platforms = await response.json();
-          document.getElementById("summary").textContent = platforms.length + " 个平台已登记";
-          target.innerHTML = platforms.map(function (platform) {
-            const capabilityItems = platform.capabilities.map(function (item) {
-              return "<li>" + (labels[item] || item) + "</li>";
-            }).join("");
-            return "<article class=\"card\"><h3>" + platform.name + "</h3>" +
-              "<span class=\"status\">" + (platform.status === "planned" ? "适配规划中" : platform.status) + "</span>" +
-              "<span class=\"status connection\">连接：" + platform.connection_status + "</span>" +
-              "<ul class=\"capabilities\">" + capabilityItems + "</ul></article>";
+          const platforms = await fetchJson("/api/platforms");
+          const connected = platforms.filter((platform) => platform.connection_status === "ready").length;
+          document.getElementById("metric-platforms").textContent = platforms.length;
+          document.getElementById("metric-connected").textContent = connected;
+          document.getElementById("platform-summary").textContent = `${connected} 个已连接 · ${platforms.length - connected} 个待配置`;
+          platformList.innerHTML = platforms.map((platform) => {
+            const name = platformNames[platform.key] || platform.name;
+            const capabilities = (platform.capabilities || []).map((item) => capabilityLabels[item] || item).join(" · ");
+            const connectionStatus = platform.connection_status || "not_configured";
+            const badgeClass = connectionStatus === "ready" ? "connected" : "";
+            const adapterStatus = platform.status === "planned" ? "适配器规划中" : "已登记";
+            return `<article class="platform-row">
+              <div><div class="platform-name">${escapeHtml(name)}</div><div class="platform-capabilities">${escapeHtml(capabilities || "平台接入")}</div></div>
+              <span class="badge ${badgeClass}">${escapeHtml(stateLabels[connectionStatus] || connectionStatus)}</span>
+              <span class="badge planned">${adapterStatus}</span>
+            </article>`;
           }).join("");
         } catch (error) {
-          target.innerHTML = "<p class=\"error\">" + error.message + "</p>";
+          platformList.innerHTML = `<p class="error">平台目录暂时无法读取。${escapeHtml(error.message)}</p>`;
+          document.getElementById("platform-summary").textContent = "读取失败";
+          document.getElementById("metric-platforms").textContent = "—";
+          document.getElementById("metric-connected").textContent = "—";
         }
       }
-      loadPlatforms();
+      async function loadProjects() {
+        try {
+          const projects = await fetchJson("/api/projects");
+          document.getElementById("metric-projects").textContent = projects.length;
+          document.getElementById("project-summary").textContent = `${projects.length} 个项目`;
+          if (!projects.length) {
+            projectList.innerHTML = `<div class="empty"><strong>还没有调研项目</strong>创建一个项目，开始整理你的市场研究方向。</div>`;
+            return;
+          }
+          projectList.innerHTML = projects.map((project) => `<article class="project-row"><div><div class="project-name">${escapeHtml(project.name)}</div><div class="project-desc">${escapeHtml(project.description || "暂无说明")}</div></div><span class="badge">${escapeHtml(project.status || "active")}</span></article>`).join("");
+        } catch (error) {
+          document.getElementById("metric-projects").textContent = "—";
+          document.getElementById("project-summary").textContent = "读取失败";
+          projectList.innerHTML = `<p class="error">项目列表暂时无法读取。${escapeHtml(error.message)}</p>`;
+        }
+      }
+
+      document.getElementById("new-project").addEventListener("click", () => {
+        document.getElementById("form-error").hidden = true;
+        dialog.showModal();
+        dialog.querySelector('[name="name"]').focus();
+      });
+      document.getElementById("cancel-project").addEventListener("click", () => dialog.close());
+      document.getElementById("project-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = document.getElementById("save-project");
+        const errorMessage = document.getElementById("form-error");
+        const name = form.elements.name.value.trim();
+        const description = form.elements.description.value.trim();
+        if (!name) { errorMessage.textContent = "请填写项目名称"; errorMessage.hidden = false; return; }
+        button.disabled = true;
+        button.textContent = "正在创建…";
+        errorMessage.hidden = true;
+        try {
+          await fetchJson("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, description }) });
+          dialog.close();
+          form.reset();
+          await loadProjects();
+          showToast("调研项目已创建");
+        } catch (error) {
+          errorMessage.textContent = `创建失败：${error.message}`;
+          errorMessage.hidden = false;
+        } finally {
+          button.disabled = false;
+          button.textContent = "创建项目";
+        }
+      });
+
+      Promise.all([loadPlatforms(), loadProjects()]);
     </script>
   </body>
 </html>
