@@ -13,23 +13,27 @@
 ### 已完成
 
 - 建立 Python 包结构和 FastAPI 应用入口。
-- 增加 SQLite 初始化及平台连接状态查询，数据库文件默认位于 data/creator_research.sqlite3，可通过 CREATOR_RESEARCH_DB 更改。
+- 增加 SQLite 初始化及平台连接状态查询，数据库文件默认位于 `data/creator_research.sqlite3`，可通过 `CREATOR_RESEARCH_DB` 更改。
 - 增加调研项目、作者和内容的统一数据表及索引，为后续平台适配器预留平台 ID、原始数据和指标字段。
-- 增加平台目录，登记小红书、抖音、哔哩哔哩和视频号。平台当前均为 planned，目录仅记录目标和规划能力，不代表适配器已部署。
+- 增加平台目录，登记小红书、抖音、哔哩哔哩和视频号。平台当前均为 `planned`，目录仅记录目标和规划能力，不代表适配器已部署。
 - 提供平台连接状态登记和调研项目创建 API。凭据不进入当前数据模型。
-- 提供 /api/health、/api/platforms、/api/platform-connections、/api/projects 等 API。
+- 提供 `/api/health`、`/api/platforms`、`/api/platform-connections`、`/api/projects` 等 API。
+- 按 StyleKit Notion 风格与仪表盘布局搭建响应式总览页，增加平台状态、项目列表和创建项目表单。
+- 保留关键词发现、爆款研究、竞品追踪、素材库、任务中心、跨平台接入及 AI 复盘入口，并清楚标记尚在规划中的部分。
 - 增加快速启动说明、忽略本地数据文件及基础测试。
 
 ### 当前边界
 
-- 当前网页前端仅包含平台目录和阶段状态展示，尚无完整运营工作台。
+- 当前网页提供第一版管理总览，内容检索、爆款分析、竞品监控和素材管理尚未接入采集功能。
 - 尚未实现平台连接状态写入、任务调度和数据采集。
 - 尚未实现账号授权、平台采集器、任务调度和数据写入流程。
 
 ### 验证
 
-- 在项目虚拟环境中安装开发依赖后运行 pytest，结果为 7 passed。
-- 本地启动命令为 uvicorn creator_research.api:app --reload。
+- 在项目虚拟环境中运行 `pytest`，结果为 `7 passed`。
+- StyleKit 对页面代码的 Notion 风格和仪表盘布局规则检查均通过。
+- 在 390px 手机视口检查布局，页面文档宽度与视口一致，没有横向溢出。
+- 本地启动命令为 `uvicorn creator_research.api:app --reload`。
 
 ### 关键决策
 
