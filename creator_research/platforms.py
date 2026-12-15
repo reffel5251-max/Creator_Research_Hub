@@ -4,8 +4,8 @@ PLATFORMS = [
     {
         "key": "xiaohongshu",
         "name": "小红书",
-        "status": "planned",
-        "capabilities": ["keyword_search", "creator_tracking"],
+        "status": "partial",
+        "capabilities": ["keyword_search"],
     },
     {
         "key": "douyin",
