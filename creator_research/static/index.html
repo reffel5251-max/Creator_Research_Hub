@@ -145,6 +145,11 @@
         .page-heading .button { padding: 0 8px; font-size: 11px; white-space: nowrap; }
       }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    #discover {scroll-margin-top:64px}
+      .filters {display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+      .filters > * {max-width:100%; min-width:0}
+      .note {border-bottom:1px solid var(--hairline); padding:14px 0; overflow-wrap:anywhere; line-height:1.8}
+      .note small {color:#706e68}
     </style>
   </head>
   <body>
@@ -157,7 +162,7 @@
         <div class="side-label">工作区</div>
         <nav class="nav-list" aria-label="工作区导航">
           <a class="nav-item current" href="#overview" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>总览</a>
-          <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">⌕</span>内容发现<span class="nav-soon">规划中</span></button>
+          <a class="nav-item" href="#discover">⌕　内容发现</a>
           <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">▤</span>爆款研究<span class="nav-soon">规划中</span></button>
           <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">♧</span>竞品追踪<span class="nav-soon">规划中</span></button>
           <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">☆</span>灵感素材<span class="nav-soon">规划中</span></button>
@@ -168,7 +173,7 @@
           <a class="nav-item" href="#platforms"><span class="nav-icon" aria-hidden="true">▦</span>平台接入</a>
           <button class="nav-item" type="button" disabled><span class="nav-icon" aria-hidden="true">⚙</span>设置<span class="nav-soon">规划中</span></button>
         </nav>
-        <div class="sidebar-bottom">本地优先 · 单人研究<br />阶段一基础架构</div>
+        <div class="sidebar-bottom">本地优先 · 单人研究<br />阶段二 · 本地导入</div>
       </aside>
 
       <div class="main-shell">
@@ -197,6 +202,26 @@
             <article class="metric"><div class="metric-label">内容采集器</div><div class="metric-value">规划中</div><div class="metric-note">将在后续阶段逐个平台接入</div></article>
           </section>
 
+          <section id="discover" class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><h2 class="panel-title">内容发现　/　小红书</h2><span class="panel-subtitle">本地笔记库</span></div>
+            <div class="panel-body">
+              <div class="filters">
+                <select id="scope" class="button" aria-label="调研项目"></select>
+                <input id="workbook" type="file" hidden accept=".xlsx">
+                <button class="button" id="upload" type="button">＋ 导入笔记 Excel</button>
+                <button class="button" id="online" type="button">在线搜索并入库</button>
+                <small class="page-description">Spider_XHS · Excel 导入或本地配置后在线搜索</small>
+              </div>
+              <form class="filters" id="filters">
+                <input id="query" class="button" style="flex:1 1 200px;cursor:text" placeholder="搜索标题、正文、作者或标签">
+                <select class="button" id="kind" aria-label="类型"><option value="">全部类型</option><option>图集</option><option>视频</option></select>
+                <select class="button" id="rank" aria-label="排序"><option value="导入">最近导入</option><option value="点赞">点赞最多</option><option value="收藏">收藏最多</option><option value="评论">评论最多</option></select>
+                <button class="button primary">搜索本地笔记</button>
+              </form>
+              <div id="results" aria-live="polite"></div>
+              <div id="pages" hidden><button class="button" id="prev">上一页</button> <span id="num"></span> <button class="button" id="next">下一页</button></div>
+            </div>
+          </section>
           <div class="content-grid">
             <div>
               <section class="panel" id="platforms" aria-labelledby="platform-title">
@@ -207,7 +232,7 @@
               <section class="panel" aria-labelledby="research-title">
                 <div class="panel-head"><h2 class="panel-title" id="research-title">研究工作台</h2><span class="panel-subtitle">后续阶段</span></div>
                 <div class="panel-body">
-                  <div class="callout"><span class="callout-icon" aria-hidden="true">✳</span><span>这里将汇集关键词检索、爆款筛选与竞品内容。当前尚未接入平台采集，暂不展示模拟数据。</span></div>
+                  <div class="callout"><span class="callout-icon" aria-hidden="true">✳</span><span>进入内容发现可检索已导入的小红书笔记，也可在本地配置 Spider_XHS 后在线搜索。媒体文件不会自动下载。</span></div>
                   <div class="planned-modules" style="margin-top:10px">
                     <div class="planned-row"><span class="planned-name">关键词检索与内容发现</span><span class="planned-state">阶段二</span></div>
                     <div class="planned-row"><span class="planned-name">爆款筛选与灵感收藏</span><span class="planned-state">阶段三</span></div>
@@ -289,7 +314,7 @@
             const capabilities = (platform.capabilities || []).map((item) => capabilityLabels[item] || item).join(" · ");
             const connectionStatus = platform.connection_status || "not_configured";
             const badgeClass = connectionStatus === "ready" ? "connected" : "";
-            const adapterStatus = platform.status === "planned" ? "适配器规划中" : "已登记";
+            const adapterStatus = platform.key === "xiaohongshu" ? "Excel / 在线搜索" : platform.status === "planned" ? "适配器规划中" : "已登记";
             return `<article class="platform-row">
               <div><div class="platform-name">${escapeHtml(name)}</div><div class="platform-capabilities">${escapeHtml(capabilities || "平台接入")}</div></div>
               <span class="badge ${badgeClass}">${escapeHtml(stateLabels[connectionStatus] || connectionStatus)}</span>
@@ -306,6 +331,9 @@
       async function loadProjects() {
         try {
           const projects = await fetchJson("/api/projects");
+          el("scope").replaceChildren(...projects.map(p => new Option(p.name,p.id)));
+          el("scope").selectedIndex = projects.length-1;
+          searchNotes();
           document.getElementById("metric-projects").textContent = projects.length;
           document.getElementById("project-summary").textContent = `${projects.length} 个项目`;
           if (!projects.length) {
@@ -352,6 +380,68 @@
         }
       });
 
+      const el = id => document.getElementById(id);
+      let currentPage = 1, requestId = 0;
+      async function searchNotes(page=1) {
+        const id = ++requestId;
+        const project = el("scope").value;
+        const results = el("results");
+        el("pages").hidden = true;
+        el("upload").disabled = !project;
+        results.textContent = project ? "查询中…" : "请先新建调研项目";
+        if (!project) return;
+        const params = new URLSearchParams({project,page,q:el("query").value,sort:el("rank").value,kind:el("kind").value});
+        try {
+          const rows = await fetchJson("/api/xhs/notes?"+params);
+          if (id !== requestId) return;
+          currentPage = page;
+          results.innerHTML = rows.slice(0,20).map(row => {
+            const meta = JSON.parse(row.raw_json);
+            const counts = Object.entries(JSON.parse(row.metrics_json)).map(([k,v])=>k+" "+(v ?? "—")).join("　");
+            return `<article class="note"><a target="_blank" rel="noreferrer" href="${escapeHtml(row.source_url)}"><b>${escapeHtml(row.title || "无标题")} ↗</b></a>
+              <div><small>${escapeHtml([meta.昵称,row.content_type,row.published_at].filter(Boolean).join(" · "))}</small></div>
+              <details><summary>${escapeHtml(counts)}</summary>${escapeHtml(row.description)}<br>${escapeHtml(meta.标签)} · 导入 ${escapeHtml(row.last_seen_at)} UTC</details></article>`;
+          }).join("") || '<div class="empty">没有匹配的笔记，可导入 Excel 或调整筛选。</div>';
+          el("pages").hidden = page===1 && rows.length<=20;
+          el("prev").disabled = page===1;
+          el("next").disabled = rows.length<=20;
+          el("num").textContent = "第 "+page+" 页";
+        } catch(e) { if(id===requestId) results.textContent=e.message; }
+      }
+      el("filters").onsubmit = e => {e.preventDefault(); searchNotes();};
+      for(const key of ["scope","kind","rank"]) el(key).onchange = ()=>searchNotes();
+      el("prev").onclick = ()=>searchNotes(currentPage-1);
+      el("next").onclick = ()=>searchNotes(currentPage+1);
+      el("upload").onclick = ()=>el("workbook").click();
+      el("online").onclick = async () => {
+        const project = el("scope").value;
+        const query = el("query").value.trim();
+        if (!project) return showToast("请先新建调研项目");
+        if (!query) return showToast("请输入关键词");
+        const sort = {导入:0, 最新:1, 点赞:2, 评论:3, 收藏:4}[el("rank").value] || 0;
+        const noteType = {"":0, 视频:1, 图集:2}[el("kind").value] || 0;
+        const button = el("online");
+        button.disabled = true;
+        button.textContent = "搜索中…";
+        try {
+          const result = await fetchJson("/api/xhs/search", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({project_id:Number(project), query, limit:20, sort, note_type:noteType})});
+          showToast("已搜索并归档 "+result.count+" 条笔记");
+          searchNotes();
+        } catch (e) { showToast(e.message); }
+        finally { button.disabled = false; button.textContent = "在线搜索并入库"; }
+      };
+      el("workbook").onchange = async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value="";
+        if(file.size>5000000) return showToast("文件超过 5 MB");
+        try {
+          const result = await fetchJson("/api/xhs/import?project="+el("scope").value,
+            {method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file});
+          showToast("已导入或更新 "+result.count+" 条笔记");
+          searchNotes();
+        } catch(e) {showToast(e.message);}
+      };
       Promise.all([loadPlatforms(), loadProjects()]);
     </script>
   </body>
